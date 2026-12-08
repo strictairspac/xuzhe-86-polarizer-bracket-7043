@@ -4,11 +4,13 @@ import { meta } from '../core/workspace'
 import { groupNames, matchingRecords } from '../core/records'
 import { emptyRecord } from '../core/validation'
 import type { Item } from '../core/types'
+import { defaultTolerance } from '../domain/axes'
 import { fields } from '../domain/records'
 import { useWorkspace, workspace } from '../store'
 import SectionHead from '../components/SectionHead.vue'
 import RecordTable from '../components/RecordTable.vue'
 import RecordEditor from '../components/RecordEditor.vue'
+import AxisReview from '../components/AxisReview.vue'
 
 const app = useWorkspace()
 const query = ref('')
@@ -20,7 +22,7 @@ const visible = computed(() => matchingRecords(app.state.items, query.value, gro
 
 <template>
   <main>
-    <SectionHead :title="meta.modules[1]" hint="筛选本批资料。演算可直接引用这里的记录。">
+    <SectionHead :title="meta.modules[1]" hint="筛选本批资料，保留每件样件的两次偏振轴读数。演算可直接引用这里的记录。">
       <AppButton v-if="editable" primary @click="edited = emptyRecord(fields)">新增记录</AppButton>
     </SectionHead>
     <section class="panel">
@@ -31,8 +33,9 @@ const visible = computed(() => matchingRecords(app.state.items, query.value, gro
         </label>
         <small>{{ visible.length }} / {{ app.state.items.length }} 条</small>
       </div>
-      <RecordTable :items="visible" :fields="fields" :editable="editable" @edit="edited = $event" />
+      <RecordTable :items="visible" :editable="editable" @edit="edited = $event" />
     </section>
+    <AxisReview :items="app.state.items" :tolerance="defaultTolerance" />
     <RecordEditor v-if="edited && editable" :source="edited" :on-save="workspace.save" :on-remove="workspace.remove" @close="edited = undefined" />
   </main>
 </template>

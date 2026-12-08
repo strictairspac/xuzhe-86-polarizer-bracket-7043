@@ -9,7 +9,7 @@ export const controls: Field[] = [
 ]
 
 export const scenarios: Scenario[] = [
-  {"name": "全转角选档", "description": "允许一圈无向角扫描，最大反光占比 15%，补偿预算 1.4 EV。", "values": {"start": 0, "end": 180, "step": 15, "glareLimit": 15, "evLimit": 1.4}},
+  {"name": "全转角选档", "description": "以 5° 步长扫描 0–180°，最大反光占比 20%，补偿预算 1.4 EV；夹具轴容差固定为 20°。", "values": {"start": 0, "end": 180, "step": 5, "glareLimit": 20, "evLimit": 1.4}},
   {"name": "夹具限角", "description": "夹具限位在 45–65°，试算所剩三个角度。", "values": {"start": 45, "end": 65, "step": 10, "glareLimit": 15, "evLimit": 1.4}},
-  {"name": "曝光从严复核", "description": "开放扫描，将补偿预算收紧至 1 EV。", "values": {"start": 0, "end": 180, "step": 15, "glareLimit": 25, "evLimit": 1}},
+  {"name": "曝光从严复核", "description": "开放扫描，将补偿预算收紧至 1 EV。", "values": {"start": 0, "end": 180, "step": 5, "glareLimit": 25, "evLimit": 1}},
 ]

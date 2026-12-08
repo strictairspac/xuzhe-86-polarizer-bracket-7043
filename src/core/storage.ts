@@ -1,7 +1,7 @@
 import { meta } from './workspace'
 import type { State } from './types'
 
-const key = meta.slug + ':workspace:v1'
+const key = meta.slug + ':workspace:v2'
 
 export function readState(): State | undefined {
   try {

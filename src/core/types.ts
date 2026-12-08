@@ -1,6 +1,14 @@
 export type InputValue = string | number
 export type Field = { key: string; label: string; type: 'number' | 'text' | 'select'; unit?: string; min?: number; max?: number; step?: number; options?: string[] }
-export type Item = { id: string; name: string; group: string; values: Record<string, InputValue>; note: string }
+export type AxisPick = 'a' | 'b' | 'hold'
+export type AxisDecision = { pick: AxisPick; note: string; by: string; at: string; axisA: number; axisB: number }
+export type AxisStatus = 'auto' | 'picked' | 'held' | 'unresolved' | 'invalid'
+export type AxisEntry = {
+  id: string; name: string; group: string; values: Record<string, InputValue>
+  axisA: number; axisB: number; rawDifference: number; difference: number; tolerance: number
+  workingAxis: number | null; status: AxisStatus; basis: string; decision?: AxisDecision
+}
+export type Item = { id: string; name: string; group: string; values: Record<string, InputValue>; note: string; decision?: AxisDecision }
 export type Scenario = { name: string; description: string; values: Record<string, InputValue> }
 export type Tone = 'good' | 'warn' | 'neutral'
 export type Finding = { id: string; title: string; detail: string; value: string; tone: Tone }
@@ -10,7 +18,7 @@ export type PlotBlock = { x: number; y: number; width: number; height: number; l
 export type PlotPath = { points: [number, number][]; tone?: Tone; color?: string; filled?: boolean }
 export type PlotLayout = { width: number; height: number; blocks?: PlotBlock[]; paths?: PlotPath[] }
 export type Plot = { title: string; unit: string; marks: Mark[]; variant: 'bars' | 'line' | 'range' | 'matrix' | 'stack'; layout?: PlotLayout }
-export type Result = { headline: string; summary: string; metrics: Metric[]; findings: Finding[]; plot: Plot }
+export type Result = { headline: string; summary: string; metrics: Metric[]; findings: Finding[]; plot: Plot; entries: AxisEntry[]; axisTolerance: number }
 export type Parameters = Record<string, InputValue>
 
 export type Role = 'operator' | 'reviewer' | 'reader'

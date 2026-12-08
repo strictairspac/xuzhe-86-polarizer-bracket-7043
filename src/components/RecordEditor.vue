@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { fields } from '../domain/records'
 import type { Item } from '../core/types'
 import FieldInput from './FieldInput.vue'
@@ -20,6 +20,9 @@ function finish(message: string) {
   if (message) error.value = message
   else emit('close')
 }
+const axisChanged = computed(() => props.source.id
+  && (props.source.values.axisA !== item.value.values.axisA || props.source.values.axisB !== item.value.values.axisB)
+  && !!props.source.decision)
 </script>
 
 <template>
@@ -32,6 +35,7 @@ function finish(message: string) {
         <div class="form-grid compact"><FieldInput v-for="field in fields" :key="field.key" :field="field"
           :value="item.values[field.key] ?? ''" @change="item.values[field.key] = $event" /></div>
         <label class="field"><span>备注</span><textarea v-model="item.note" rows="2" /></label>
+        <p v-if="axisChanged" class="feedback" role="note">偏振轴读数已改动，保存后将清除此前的复核裁决，需重新裁决。</p>
         <p v-if="error" class="feedback" role="alert">{{ error }}</p>
         <div class="actions action-row"><AppButton primary type="submit">保存记录</AppButton>
           <AppButton v-if="source.id" @click="confirm ? finish(onRemove(item.id)) : (confirm = true)">{{ confirm ? '确认删除' : '删除记录' }}</AppButton>

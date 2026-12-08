@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { exportHandoff } from '../core/exports'
+import { isAxisBlocker } from '../domain/axes'
 import { meta, rowTime } from '../core/workspace'
 import { useWorkspace, workspace } from '../store'
 import ResultPanel from '../components/ResultPanel.vue'
@@ -12,6 +13,7 @@ const note = ref('')
 const error = ref('')
 const run = computed(() => app.state.runs.find(row => row.id === selected.value) ?? app.state.runs[0])
 const signed = computed(() => app.state.handoffs.find(item => item.runId === run.value?.id))
+const blockers = computed(() => (run.value?.result.entries ?? []).filter(isAxisBlocker))
 function choose(id: string) {
   selected.value = id
   note.value = ''
@@ -34,9 +36,10 @@ function choose(id: string) {
           <p v-if="signed" class="signed-note">{{ signed.note }}<br /><small>{{ rowTime(signed.at) }}</small></p>
           <label v-else class="field"><span>交接说明</span><textarea v-model="note" rows="3" :disabled="app.state.role !== 'reviewer'" /></label>
           <div class="actions action-row">
-            <AppButton v-if="!signed" primary :disabled="app.state.role !== 'reviewer'" @click="error = workspace.sign(run.id, note)">{{ meta.handoff }}</AppButton>
+            <AppButton v-if="!signed" primary :disabled="app.state.role !== 'reviewer' || blockers.length > 0" @click="error = workspace.sign(run.id, note)">{{ meta.handoff }}</AppButton>
             <AppButton :disabled="!signed || app.state.role === 'reader'" @click="exportHandoff(run, signed)">导出凭证</AppButton>
           </div>
+          <p v-if="!signed && blockers.length" class="feedback" role="alert">仍有样件两次轴读数超容差且未裁决：{{ blockers.map(item => item.name).join('、') }}。请先裁决；暂缓样件可在对应演算中剔除，或采信后重新演算再签发。</p>
           <p v-if="error" class="feedback" role="alert">{{ error }}</p>
           <p v-if="!signed && app.state.role !== 'reviewer'">请切换到复核员签发。</p>
         </section>

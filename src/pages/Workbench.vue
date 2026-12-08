@@ -2,11 +2,13 @@
 import { computed, ref } from 'vue'
 import { meta } from '../core/workspace'
 import { controls, scenarios } from '../domain/controls'
+import { defaultTolerance } from '../domain/axes'
 import { useWorkspace, workspace } from '../store'
 import FieldInput from '../components/FieldInput.vue'
 import ResultPanel from '../components/ResultPanel.vue'
 import ScenarioPicker from '../components/ScenarioPicker.vue'
 import SectionHead from '../components/SectionHead.vue'
+import AxisReview from '../components/AxisReview.vue'
 
 const app = useWorkspace()
 const scenarioIndex = ref(0)
@@ -30,7 +32,7 @@ function submit() {
 
 <template>
   <main>
-    <SectionHead :title="meta.modules[2]" hint="选择方案与输入记录，生成可以复核的结果。" />
+    <SectionHead :title="meta.modules[2]" hint="每件样件只采用一条可解释工作轴；超容差读数须先裁决，再生成可复核的结果。" />
     <div class="work-grid">
       <form class="panel" novalidate @submit.prevent="submit">
         <h2>演算方案</h2><ScenarioPicker :active="scenarioIndex" @choose="choose" />
@@ -50,5 +52,6 @@ function submit() {
       <ResultPanel v-if="run" :result="run.result" />
       <section v-else class="panel"><h2>等待演算</h2><p>{{ meta.method }}</p></section>
     </div>
+    <AxisReview :items="app.state.items.filter(item => !excluded.includes(item.id))" :tolerance="defaultTolerance" />
   </main>
 </template>
